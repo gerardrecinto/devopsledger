@@ -1,5 +1,7 @@
 # DevOpsLedger
 
+**Live site:** [https://gerardrecinto.github.io/devopsledger/](https://gerardrecinto.github.io/devopsledger/)
+
 ![CI](https://github.com/gerardrecinto/devopsledger/actions/workflows/ci.yml/badge.svg)
 ![Release](https://github.com/gerardrecinto/devopsledger/actions/workflows/release.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-blue?logo=python&logoColor=white)
