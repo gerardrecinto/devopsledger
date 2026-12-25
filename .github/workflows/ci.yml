@@ -56,3 +56,5 @@ jobs:
         run: cd apps/web && npm ci
       - name: Build web
         run: cd apps/web && npm run build
+      - name: The page reads API_URL when it starts
+        run: apps/web/scripts/smoke.sh
