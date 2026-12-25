@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.2 - Dashboard reads API_URL, web security updates
+
+- The dashboard ignored `API_URL` in the Docker Compose and Helm setups and showed zeros, since the address was fixed when the image was built. It now reads `API_URL` when it starts, and CI starts the built app to check that.
+- Web dependency security updates: `npm audit` went from 13 affected packages to 0.
+- The API and worker images use Python 3.13.
+
 ## v1.3.1 - Web dependency CVE fixes
 
 - `npm audit` flagged 6 high-severity CVEs in the web app: brace-expansion (DoS), js-yaml (quadratic CPU consumption), nanoid (infinite loop on bad input), postcss (path traversal via sourceMappingURL), and several Next.js advisories (SSRF, cache confusion, unauthenticated Server Function endpoint disclosure). `npm audit fix` resolved 4 of the 6 without touching package.json, just transitive lockfile bumps.
