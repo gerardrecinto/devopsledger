@@ -11,3 +11,6 @@ data:
   REDIS_URL: {{ .Values.config.redisUrl | quote }}
   API_URL: {{ .Values.config.apiUrl | quote }}
   RISK_RULES_PATH: {{ .Values.config.riskRulesPath | quote }}
+  {{- range $key, $value := .Values.extraConfig }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}

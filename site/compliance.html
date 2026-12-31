@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>devopsledger: security and compliance</title>
+<meta name="description" content="What DevOpsLedger does for CMMC, NIST and SOC 2 work, with code and tests for each claim, and what it doesn't do.">
+<style>
+:root{--bg:#f8fafc;--panel:#fff;--line:#e2e8f0;--fg:#0f172a;--mute:#475569;--brand:#6d28d9;--ok:#047857;--err:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#070d1a;--panel:#0d1526;--line:#1e2b47;--fg:#e8eefc;--mute:#9fb0cc;--brand:#a78bfa;--ok:#34d399;--err:#fca5a5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px}
+a{color:var(--brand)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15}h2{margin-top:44px}
+.sub{color:var(--mute);max-width:760px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.flow i{color:var(--mute);font-style:normal}
+select,input,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);max-width:100%}
+button{cursor:pointer}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:520px;overflow-y:auto}
+table{width:100%;min-width:720px;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel);color:var(--mute)}
+.implemented{color:var(--ok);font-weight:700}.not_implemented{color:var(--err);font-weight:700}
+.chain{display:grid;gap:8px;margin:12px 0}
+.chain input{width:100%}
+.chain code{font-size:12px;color:var(--mute);word-break:break-all}
+.bad{border-color:var(--err)}
+#verdict{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">&larr; devopsledger</a></p>
+<h1>Security and compliance</h1>
+<p class="sub">What the software does for CMMC, NIST and SOC 2 work, with code and tests behind each claim. It is <b>not</b> certified, attested or authorized. These features are on the main branch and not in the 1.3.2 images yet. Sign-in is off until you set <code>AUTH_MODE=oidc</code>.</p>
+<p><a href="https://github.com/gerardrecinto/devopsledger/blob/main/docs/compliance/README.md">Docs and setup</a> · <a href="https://github.com/gerardrecinto/devopsledger/blob/main/docs/security/THREAT-MODEL.md">Threat model</a> · <a href="https://github.com/gerardrecinto/devopsledger/blob/main/apps/api/tests/test_security.py">Security tests</a></p>
+
+<h2>Architecture</h2>
+<div class="flow"><span>Person</span><i>→</i><span>OIDC proxy, TLS</span><i>→</i><span>Dashboard / API</span><i>→</i><span>Role and MFA check</span><i>→</i><span>PostgreSQL: record + audit event, one transaction</span></div>
+
+<h2>Change approval</h2>
+<div class="flow"><span>Contributor records change</span><i>→</i><span>Terraform plan attached, secrets redacted</span><i>→</i><span>A different person approves</span><i>→</i><span>Your pipeline gates the deploy</span><i>→</i><span>Deploy and incident events linked</span></div>
+<p class="sub">A later edit or new plan voids the approval. The app records approvals. It does not block a deploy.</p>
+
+<h2>Try to tamper with an audit log</h2>
+<p class="sub">Synthetic data, running in your browser. Same idea as the server: each entry's HMAC covers the one before it. Edit any entry.</p>
+<div class="chain" id="chain"></div>
+<p><span id="verdict" role="status">Loading</span> <button id="reset" type="button">Reset</button> <button id="drop" type="button">Delete newest</button></p>
+
+<h2>Control matrix</h2>
+<div class="filters">
+  <label>Framework <select id="framework"></select></label>
+  <label>Status <select id="status"></select></label>
+  <label>Search <input id="search" type="search" placeholder="3.5.3 or audit"></label>
+</div>
+<p class="sub" id="count" role="status">Loading the matrix</p>
+<div class="tw"><table><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Gap or note, and your part</th><th>Evidence</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<h2>Reference layouts</h2>
+<p class="sub">Neither has been run in a real GovCloud account or enclave by this project.</p>
+<div class="card"><b>AWS GovCloud</b><div class="flow"><span>Internal ALB, TLS</span><i>→</i><span>OIDC proxy</span><i>→</i><span>EKS: web, API</span><i>→</i><span>RDS, KMS, verify-full</span></div><a href="https://github.com/gerardrecinto/devopsledger/blob/main/docs/deployment/GOVCLOUD.md">Guide</a></div>
+<br>
+<div class="card"><b>Air-gapped</b><div class="flow"><span>Build and checksum images</span><i>→</i><span>Carry across</span><i>→</i><span>docker load</span><i>→</i><span>Local IdP, JWKS file</span></div><a href="https://github.com/gerardrecinto/devopsledger/blob/main/docs/deployment/AIR-GAPPED.md">Guide</a></div>
+
+<h2>Gaps and your part</h2>
+<ul>
+  <li>No alerting or intrusion detection. No live infrastructure drift detection.</li>
+  <li>No encryption at rest in the app. No FIPS validated module.</li>
+  <li>Reads and refused calls are not logged.</li>
+  <li>TLS in front of the app, IdP and MFA, backups, people and facilities are yours. <a href="https://github.com/gerardrecinto/devopsledger/blob/main/docs/compliance/SHARED-RESPONSIBILITY.md">Full split</a>.</li>
+</ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const REPO = "https://github.com/gerardrecinto/devopsledger/blob/main/";
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+
+fetch("compliance.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(all => {
+  const fill = (select, values) => [""].concat([...new Set(values)]).forEach(v => { const o = el("option", v || "All"); o.value = v; select.append(o); });
+  fill($("framework"), all.map(r => r.framework));
+  fill($("status"), all.map(r => r.status));
+  const draw = () => {
+    const f = $("framework").value, s = $("status").value, q = $("search").value.toLowerCase();
+    const shown = all.filter(r => (!f || r.framework === f) && (!s || r.status === s) &&
+      (!q || (r.id + " " + r.requirement + " " + r.software).toLowerCase().includes(q)));
+    $("count").textContent = shown.length + " of " + all.length + " rows. A status describes the software, not your organization.";
+    $("rows").replaceChildren(...shown.map(r => {
+      const tr = el("tr");
+      tr.append(el("td", r.id), el("td", r.requirement), el("td", r.status, r.status), el("td", [r.software, r.yours].filter(Boolean).join(" ")));
+      const links = el("td");
+      r.refs.map(p => [p.split("/").pop(), p]).concat(r.tests.map(t => [t.split("::")[1], t.split("::")[0]])).forEach(([name, path]) => {
+        const a = el("a", name); a.href = REPO + path; links.append(a, el("br"));
+      });
+      tr.append(links);
+      return tr;
+    }));
+  };
+  ["framework", "status", "search"].forEach(id => $(id).addEventListener("input", draw));
+  draw();
+}).catch(() => { $("count").innerHTML = 'The matrix did not load. <a href="' + REPO + 'docs/compliance/CONTROL-MATRIX.md">Read it on GitHub</a>.'; });
+
+const SAMPLE = ["alex created change 'resize example pool'", "alex attached terraform plan", "sam approved", "argocd reported sync ok"];
+let key, chain = [], head = "";
+async function mac(prev, text) {
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(prev + "\n" + text));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function check() {
+  let prev = "", bad = 0;
+  const boxes = [...$("chain").children];
+  for (let i = 0; i < chain.length; i++) {
+    const ok = !bad && await mac(prev, chain[i].text) === chain[i].hash;
+    if (!ok && !bad) bad = i + 1;
+    boxes[i].classList.toggle("bad", !ok);
+    prev = chain[i].hash;
+  }
+  $("verdict").textContent = bad ? "Broken at entry " + bad
+    : prev !== head ? "Chain is valid but the saved head is missing: entries were removed"
+    : "Verified: " + chain.length + " entries match the saved head";
+  $("verdict").style.color = bad || prev !== head ? "var(--err)" : "var(--ok)";
+}
+function show() {
+  $("chain").replaceChildren(...chain.map((entry, i) => {
+    const box = el("div", undefined, "card"), input = el("input");
+    input.value = entry.text; input.setAttribute("aria-label", "Audit entry " + (i + 1));
+    input.addEventListener("input", () => { entry.text = input.value; check(); });
+    box.append(input, el("code", entry.hash));
+    return box;
+  }));
+  check();
+}
+async function reset() {
+  key = key || await crypto.subtle.generateKey({ name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  chain = []; head = "";
+  for (const text of SAMPLE) { head = await mac(head, text); chain.push({ text, hash: head }); }
+  show();
+}
+$("reset").addEventListener("click", reset);
+$("drop").addEventListener("click", () => { chain.pop(); show(); });
+if (window.crypto && crypto.subtle) reset(); else $("verdict").textContent = "This demo needs HTTPS or localhost.";
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type React from "react";
 
 type DashboardSummary = {
@@ -24,10 +25,18 @@ const emptySummary: DashboardSummary = {
   incident_correlations: 0,
 };
 
-async function getJson<T>(path: string, fallback: T): Promise<T> {
+async function getJson<T>(path: string, fallback: T, onRefused: () => void): Promise<T> {
   const apiUrl = process.env.API_URL || "http://localhost:8000";
   try {
-    const response = await fetch(`${apiUrl}${path}`, { cache: "no-store" });
+    // With AUTH_MODE=oidc an auth proxy puts the signed-in user's token here. Pass it on.
+    const authorization = (await headers()).get("authorization");
+    const response = await fetch(`${apiUrl}${path}`, {
+      cache: "no-store",
+      headers: authorization ? { authorization } : {},
+    });
+    if (response.status === 401 || response.status === 403) {
+      onRefused();
+    }
     if (!response.ok) {
       return fallback;
     }
@@ -38,9 +47,13 @@ async function getJson<T>(path: string, fallback: T): Promise<T> {
 }
 
 export default async function Home() {
+  let refused = false;
+  const onRefused = () => {
+    refused = true;
+  };
   const [summary, timeline] = await Promise.all([
-    getJson<DashboardSummary>("/api/v1/dashboard", emptySummary),
-    getJson<ResourceTimelineItem[]>("/api/v1/resources/timeline", []),
+    getJson<DashboardSummary>("/api/v1/dashboard", emptySummary, onRefused),
+    getJson<ResourceTimelineItem[]>("/api/v1/resources/timeline", [], onRefused),
   ]);
 
   return (
@@ -52,6 +65,13 @@ export default async function Home() {
         </div>
         <span style={styles.badge}>Offline-first CE</span>
       </header>
+
+      {refused && (
+        <p role="alert" style={styles.section}>
+          The API refused this request, so the numbers below are not real. Put the dashboard behind a
+          proxy that signs you in and forwards your token. See docs/compliance/README.md.
+        </p>
+      )}
 
       <section style={styles.metrics} aria-label="Dashboard metrics">
         <Metric label="Decision records" value={summary.decision_records} />

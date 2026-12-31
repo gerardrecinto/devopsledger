@@ -1,0 +1,49 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $name := include "devopsledger.fullname" . }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-api
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ $name }}-api
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: {{ $name }}-web
+        {{- with .Values.networkPolicy.allowFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      ports:
+        - port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-web
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ $name }}-web
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: 3000
+      {{- with .Values.networkPolicy.allowFrom }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-worker
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ $name }}-worker
+  policyTypes: ["Ingress"]
+{{- end }}

@@ -1,4 +1,5 @@
 from app.models.approval_evidence import ApprovalEvidence
+from app.models.audit_event import AuditEvent
 from app.models.base import Base
 from app.models.change_source import ChangeSource
 from app.models.changed_resource import ChangedResource
@@ -10,6 +11,7 @@ from app.models.risk_assessment import RiskAssessment
 from app.models.rollback_assessment import RollbackAssessment
 
 __all__ = [
+    "AuditEvent",
     "Base",
     "DecisionRecord",
     "ChangeSource",

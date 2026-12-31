@@ -13,10 +13,16 @@ def _async_url(url: str) -> str:
     return url
 
 
-engine = create_async_engine(_async_url(settings.database_url), echo=False)
-_SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+def connect_args() -> dict[str, str]:
+    return {"ssl": settings.db_ssl_mode} if settings.db_ssl_mode else {}
+
+
+engine = create_async_engine(
+    _async_url(settings.database_url), echo=False, connect_args=connect_args()
+)
+session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    async with _SessionLocal() as session:
+    async with session_factory() as session:
         yield session

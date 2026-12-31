@@ -38,8 +38,19 @@ config:
   apiUrl: http://devopsledger-api:8000
   riskRulesPath: ""
 
+# Set AUTH_MODE, OIDC_* and friends here. See docs/compliance/README.md.
+extraConfig: {}
+
+# Restricts who can reach the API and web pods. Needs a CNI that enforces NetworkPolicy.
+networkPolicy:
+  enabled: false
+  # Extra "from" entries for the API and web, such as your ingress controller's namespace.
+  allowFrom: []
+
 secrets:
   create: true
+  # AUDIT_HMAC_KEY, GITHUB_WEBHOOK_SECRET and so on. Prefer create: false with your own Secret.
+  extra: {}
   databaseUrl: postgresql://devopsledger:changeme@postgres:5432/devopsledger
 
 ingress:
