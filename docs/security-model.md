@@ -6,7 +6,7 @@
 2. **No telemetry.** DevOpsLedger never phones home. No analytics, no error beacons, no usage reporting.
 3. **Least privilege.** Each service connects only to what it needs.
 4. **No required outbound internet.** Works in air-gapped environments after image pull.
-5. **Optional authentication.** MVP supports local/trusted-network deployment. OIDC/SAML added in a later slice.
+5. **Sign-in is opt-in.** `AUTH_MODE=oidc` turns on tokens, roles and MFA.
 
 ## Secrets Management
 
@@ -27,18 +27,13 @@ Never commit `.env`. The `.env.example` file contains only safe placeholder valu
 - TLS termination at the reverse proxy (nginx / Caddy / Traefik) — not in the application.
 - No ports bound to `0.0.0.0` in production without a firewall or ingress rule.
 
-## Authentication (Future)
+## Authentication
 
-The MVP does not enforce authentication. Intended for trusted-network or single-user deployment.
-
-Planned: OIDC/SAML support configurable via environment variables, with no assumption about
-a specific identity provider. The API will never hard-code an auth backend.
+Off by default. With `AUTH_MODE=oidc` see [compliance/README.md](compliance/README.md) for setup and roles.
 
 ## Audit Trail
 
-Decision records are mutable in the current data model: `PATCH` updates the row in place and
-`updated_at` reflects the last write. Append-only versioning is not implemented yet — treat the
-API as a live record store, not a tamper-evident log, until that lands.
+Records can still be edited, and every create, update and delete is appended to a hash-chained `audit_events` table in the same transaction. PostgreSQL refuses updates and deletes on it. Limits are in the [threat model](security/THREAT-MODEL.md).
 
 ## Dependency Security
 
@@ -50,4 +45,4 @@ API as a live record store, not a tamper-evident log, until that lands.
 
 ## Reporting Vulnerabilities
 
-Open a GitHub issue with the `security` label. Do not include exploit details in public issues.
+See [SECURITY.md](../SECURITY.md). Report privately, not in an issue.

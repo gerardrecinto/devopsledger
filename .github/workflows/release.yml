@@ -12,6 +12,8 @@ on:
 permissions:
   contents: write
   packages: write
+  id-token: write # keyless signing
+  attestations: write
 
 jobs:
   release-images:
@@ -27,12 +29,15 @@ jobs:
           - name: worker
             context: apps/worker
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Resolve version
         id: ver
+        env:
+          RAW: ${{ github.event.inputs.version || github.ref_name }}
         run: |
-          raw="${{ github.event.inputs.version || github.ref_name }}"
+          [[ "$RAW" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?$ ]] || { echo "bad version"; exit 1; }
+          raw="$RAW"
           version="${raw#v}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "major_minor=${version%.*}" >> "$GITHUB_OUTPUT"
@@ -58,6 +63,7 @@ jobs:
             type=raw,value=latest
 
       - name: Build and push ${{ matrix.name }}
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
@@ -66,22 +72,39 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          sbom: true
+          provenance: mode=max
+
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+
+      - name: Sign the image by digest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.name }}@${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$IMAGE"
 
   release-package:
     name: Publish demo package
     runs-on: ubuntu-latest
     needs: release-images
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Resolve version
         id: ver
+        env:
+          RAW: ${{ github.event.inputs.version || github.ref_name }}
         run: |
-          raw="${{ github.event.inputs.version || github.ref_name }}"
+          [[ "$RAW" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.]+)?$ ]] || { echo "bad version"; exit 1; }
+          raw="$RAW"
           echo "version=${raw#v}" >> "$GITHUB_OUTPUT"
 
       - name: Build demo package
         run: make package VERSION="v${{ steps.ver.outputs.version }}"
+
+      - name: Attest where the package was built
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: dist/devopsledger-v${{ steps.ver.outputs.version }}-demo-package.tar.gz
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

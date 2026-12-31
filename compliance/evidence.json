@@ -1,0 +1,128 @@
+{
+ "authn": {
+  "refs": [
+   "apps/api/app/security/auth.py",
+   "apps/api/app/config.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_every_route_except_health_rejects_anonymous",
+   "apps/api/tests/test_security.py::test_bad_tokens_are_rejected",
+   "apps/api/tests/test_security.py::test_unsigned_and_hmac_tokens_are_rejected"
+  ]
+ },
+ "rbac": {
+  "refs": [
+   "apps/api/app/security/auth.py",
+   "apps/api/app/routers"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_roles",
+   "apps/api/tests/test_security.py::test_every_route_except_health_rejects_anonymous"
+  ]
+ },
+ "mfa": {
+  "refs": [
+   "apps/api/app/security/auth.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_mfa_is_required_for_people_but_not_ingest"
+  ]
+ },
+ "sod": {
+  "refs": [
+   "apps/api/app/routers/audit.py",
+   "apps/api/app/crud/approvals.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_second_person_must_approve",
+   "apps/api/tests/test_security.py::test_later_change_voids_approval"
+  ]
+ },
+ "audit": {
+  "refs": [
+   "apps/api/app/security/audit.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_log_records_actor_and_verifies"
+  ]
+ },
+ "tamper": {
+  "refs": [
+   "apps/api/app/security/audit.py",
+   "apps/api/alembic/versions/0002_audit_events.py",
+   "scripts/postgres_check.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_tampering_is_detected",
+   "apps/api/tests/test_security.py::test_truncation_needs_the_saved_head",
+   "apps/api/tests/test_security.py::test_rewriting_the_chain_without_the_key_fails",
+   "apps/api/tests/test_security.py::test_key_rotation_keeps_old_events_verifiable"
+  ]
+ },
+ "redact": {
+  "refs": [
+   "apps/api/app/integrations/terraform/parser.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_plan_secrets_are_not_stored"
+  ]
+ },
+ "hook": {
+  "refs": [
+   "apps/api/app/security/auth.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_github_webhook_signature",
+   "apps/api/tests/test_security.py::test_configured_webhook_secret_applies_without_auth_mode"
+  ]
+ },
+ "limits": {
+  "refs": [
+   "apps/api/app/security/http.py"
+  ],
+  "tests": [
+   "apps/api/tests/test_security.py::test_oversized_body_is_refused"
+  ]
+ },
+ "tls": {
+  "refs": [
+   "apps/api/app/db.py",
+   "docs/deployment/GOVCLOUD.md"
+  ],
+  "tests": []
+ },
+ "backup": {
+  "refs": [
+   "scripts/backup.sh",
+   "scripts/restore.sh",
+   ".github/workflows/ci.yml"
+  ],
+  "tests": []
+ },
+ "scan": {
+  "refs": [
+   ".github/workflows/ci.yml",
+   ".github/dependabot.yml"
+  ],
+  "tests": []
+ },
+ "k8s": {
+  "refs": [
+   "deploy/helm/devopsledger/templates/networkpolicy.yaml",
+   "deploy/helm/devopsledger/templates/api.yaml"
+  ],
+  "tests": []
+ },
+ "supply": {
+  "refs": [
+   ".github/workflows/release.yml"
+  ],
+  "tests": []
+ },
+ "offline": {
+  "refs": [
+   "docs/deployment/AIR-GAPPED.md"
+  ],
+  "tests": []
+ }
+}

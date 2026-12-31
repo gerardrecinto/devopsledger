@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Opt-in OIDC sign-in with roles and MFA (`AUTH_MODE=oidc`)
+- Approvals that need a second person
+- Hash-chained audit log with verify and export (migration 0002)
+- Terraform sensitive values redacted before storage
+- Webhook signature checks, 5 MB request limit, security headers
+- Helm: non-root, read-only filesystems, optional NetworkPolicy
+- CI: Postgres, backup/restore, secret and config scans. Releases get SBOM and signatures
+- Compliance matrix and docs
+
 ## v1.3.2 - Dashboard reads API_URL, web security updates
 
 - The dashboard ignored `API_URL` in the Docker Compose and Helm setups and showed zeros, since the address was fixed when the image was built. It now reads `API_URL` when it starts, and CI starts the built app to check that.

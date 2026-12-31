@@ -8,20 +8,31 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud import ce_features as crud
+from app.crud.approvals import supersede_approvals
 from app.db import get_db
 from app.integrations.argocd.parser import parse_sync_event
 from app.integrations.generic_incident.parser import parse_generic_incident
 from app.integrations.github.parser import check_codeowners_approval, parse_pr_event
 from app.integrations.pagerduty.parser import parse_incident_webhook
-from app.integrations.terraform.parser import parse_plan
+from app.integrations.terraform.parser import parse_plan, redact_plan
 from app.models.approval_evidence import ApprovalEvidence
 from app.models.decision_record import DecisionRecord
 from app.schemas.learning_note import LearningNoteCreate
+from app.security.auth import READ, WRITE, require, webhook
 
 router = APIRouter(prefix="/api/v1")
 
 
-@router.post("/ingest/github/pr", status_code=status.HTTP_201_CREATED)
+github = webhook("github_webhook_secret", "x-hub-signature-256", "sha256=", "github")
+pagerduty = webhook("pagerduty_webhook_secret", "x-pagerduty-signature", "v1=", "pagerduty")
+ingest = require("ingest", "admin")
+
+
+@router.post(
+    "/ingest/github/pr",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(github)],
+)
 async def ingest_github_pr(
     payload: dict[str, Any],
     db: AsyncSession = Depends(get_db),
@@ -35,7 +46,10 @@ async def ingest_github_pr(
     return crud.serialize_record(record)
 
 
-@router.post("/decision-records/{record_id}/terraform-plan")
+@router.post(
+    "/decision-records/{record_id}/terraform-plan",
+    dependencies=[Depends(require(*WRITE, "ingest"))],
+)
 async def ingest_terraform_plan(
     record_id: uuid.UUID,
     payload: dict[str, Any],
@@ -44,13 +58,17 @@ async def ingest_terraform_plan(
     record = await crud.get_record_detail(db, record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Decision record not found")
-    updated = await crud.add_changed_resources(db, record, parse_plan(payload), payload)
+    await supersede_approvals(db, record_id)
+    updated = await crud.add_changed_resources(
+        db, record, parse_plan(payload), redact_plan(payload)
+    )
     return crud.serialize_record(updated)
 
 
 @router.post(
     "/decision-records/{record_id}/learning-notes",
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require(*WRITE))],
 )
 async def add_learning_note(
     record_id: uuid.UUID,
@@ -64,7 +82,11 @@ async def add_learning_note(
     return crud.serialize_record(updated)
 
 
-@router.post("/ingest/argocd", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/ingest/argocd",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(ingest)],
+)
 async def ingest_argocd(
     payload: dict[str, Any],
     db: AsyncSession = Depends(get_db),
@@ -77,7 +99,11 @@ async def ingest_argocd(
     return crud.serialize_record(updated)
 
 
-@router.post("/ingest/pagerduty", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/ingest/pagerduty",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(pagerduty)],
+)
 async def ingest_pagerduty(
     payload: dict[str, Any],
     db: AsyncSession = Depends(get_db),
@@ -91,7 +117,11 @@ async def ingest_pagerduty(
     }
 
 
-@router.post("/ingest/incidents/generic", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/ingest/incidents/generic",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(ingest)],
+)
 async def ingest_generic_incident(
     payload: dict[str, Any],
     db: AsyncSession = Depends(get_db),
@@ -103,12 +133,12 @@ async def ingest_generic_incident(
     }
 
 
-@router.get("/dashboard")
+@router.get("/dashboard", dependencies=[Depends(require(*READ))])
 async def dashboard(db: AsyncSession = Depends(get_db)) -> dict[str, int]:
     return await crud.dashboard_summary(db)
 
 
-@router.get("/resources/timeline")
+@router.get("/resources/timeline", dependencies=[Depends(require(*READ))])
 async def resource_timeline(db: AsyncSession = Depends(get_db)) -> list[dict[str, Any]]:
     return await crud.changed_resource_timeline(db)
 

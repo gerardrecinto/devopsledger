@@ -21,9 +21,10 @@ def parse_sync_event(payload: dict[str, Any]) -> dict[str, Any]:
     op_state = status.get("operationState") or {}
     sync = status.get("sync") or {}
 
+    name = (app.get("metadata") or {}).get("name") or payload.get("application")
     return {
         "source": "argocd",
-        "app_name": (app.get("metadata") or {}).get("name") or payload.get("application"),
+        "app_name": name if isinstance(name, str) else None,
         "environment": (spec.get("destination") or {}).get("namespace"),
         "status": op_state.get("phase") or (status.get("health") or {}).get("status"),
         "revision": sync.get("revision") or (op_state.get("syncResult") or {}).get("revision"),

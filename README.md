@@ -11,6 +11,8 @@
 
 **Open-source operational memory for GitOps teams.**
 
+[Security and compliance docs](docs/compliance/README.md) · [Control matrix](https://gerardrecinto.github.io/devopsledger/compliance.html) · [Threat model](docs/security/THREAT-MODEL.md)
+
 ![DevOpsLedger demo](docs/assets/demo.gif)
 
 DevOpsLedger gives platform teams a clean answer when someone asks, "Why did
@@ -85,8 +87,7 @@ Premium will focus on hosted convenience, governance, compliance, enterprise
 identity, advanced analytics, AI assistance, and support - not on gating core
 DevOps functionality. Core integrations stay free.
 
-Planned premium: DevOpsLedger Cloud, team workspaces, SSO/SAML/OIDC, SCIM,
-RBAC, SOC 2 evidence exports, advanced analytics, team maturity dashboards,
+Planned premium: DevOpsLedger Cloud, team workspaces, SAML, SCIM, SOC 2 evidence exports, advanced analytics, team maturity dashboards,
 AI-generated change narratives and postmortem drafts, enterprise integrations,
 air-gapped enterprise bundles, enterprise support.
 
@@ -107,6 +108,10 @@ environments after the initial image pull.
 See [docs/on-prem.md](docs/on-prem.md).
 
 ---
+
+## Security
+
+Opt-in OIDC sign-in with roles and MFA, approvals by a second person, a tamper-evident audit log, and Terraform secrets redacted before storage. These are on main and not in the 1.3.2 images yet. Sign-in is off by default. Not certified or authorized against any framework.
 
 ## Status
 
