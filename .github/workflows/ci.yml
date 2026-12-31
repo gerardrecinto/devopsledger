@@ -90,6 +90,9 @@ jobs:
         run: cd apps/api && alembic upgrade head && python ../../scripts/postgres_check.py
       - name: Back up, restore into an empty database, verify
         run: |
+          # pg_dump must match the server, and the runner's default client is newer.
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          pg_dump --version | grep -q " 16\."
           file=$(scripts/backup.sh "$RUNNER_TEMP/backup")
           psql "$DATABASE_URL" -c "CREATE DATABASE restored"
           export DATABASE_URL=postgresql://postgres:ci-only@localhost:5432/restored

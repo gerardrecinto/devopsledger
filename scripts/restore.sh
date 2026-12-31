@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Restore into an EMPTY database after checking the checksum.
+# Use pg_dump and pg_restore from the server's major version: newer ones can fail to restore.
 #   DATABASE_URL=postgresql://.../empty_db scripts/restore.sh FILE.dump
 set -euo pipefail
 : "${DATABASE_URL:?set DATABASE_URL}"
