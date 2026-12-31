@@ -90,14 +90,16 @@ jobs:
         run: cd apps/api && alembic upgrade head && python ../../scripts/postgres_check.py
       - name: Back up, restore into an empty database, verify
         run: |
-          # pg_dump must match the server, and the runner's default client is newer.
-          export PATH="/usr/lib/postgresql/16/bin:$PATH"
-          pg_dump --version | grep -q " 16\."
-          file=$(scripts/backup.sh "$RUNNER_TEMP/backup")
+          # pg_dump must match the server, so run the scripts in the server's own image.
+          mkdir -p "$RUNNER_TEMP/backup"
+          pg() { docker run --rm --network host --user "$(id -u)" -e DATABASE_URL \
+            -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/backup:/backup" -w /repo postgres:16 "$@"; }
+          file=$(pg scripts/backup.sh /backup)
           psql "$DATABASE_URL" -c "CREATE DATABASE restored"
           export DATABASE_URL=postgresql://postgres:ci-only@localhost:5432/restored
-          scripts/restore.sh "$file"
-          cd apps/api && python -m app.security.verify "$(cat "$file.head")"
+          pg scripts/restore.sh "$file"
+          head=$(cat "$RUNNER_TEMP/backup/$(basename "$file").head")
+          cd apps/api && python -m app.security.verify "$head"
 
   security:
     runs-on: ubuntu-latest
