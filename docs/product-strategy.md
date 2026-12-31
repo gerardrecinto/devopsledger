@@ -5,7 +5,7 @@
 DevOpsLedger is open-core. The Community Edition (CE) is fully open source,
 genuinely useful, and includes core platform engineering integrations. Premium
 features are reserved for hosted convenience, governance, compliance, enterprise
-scale, advanced identity, AI assistance, and support — not for gating the core
+scale, advanced identity, AI assistance, and support: not for gating the core
 product value.
 
 **Payment and subscription features are not implemented yet.**
@@ -16,8 +16,8 @@ This document defines the intended split, not the current implementation.
 ## Community Edition (Free, Open Source, Self-Hosted)
 
 The CE must be useful enough for a real platform engineering team to run in
-production without any upgrade. The core value — operational memory for GitOps
-teams — must be fully available for free.
+production without any upgrade. The core value: operational memory for GitOps
+teams: must be fully available for free.
 
 ### Core Features (CE)
 
@@ -45,13 +45,13 @@ teams — must be fully available for free.
 - Self-hosted deployment via Docker Compose
 - Helm chart (planned)
 - Environment-variable configuration
-- Local / offline mode — no required outbound SaaS calls
+- Local / offline mode: no required outbound SaaS calls
 - No telemetry by default
 - Basic dashboard
 
 ---
 
-## Premium (Future — Not Implemented)
+## Premium (Future: Not Implemented)
 
 Premium targets teams and organizations that need hosted convenience, compliance
 depth, enterprise identity, advanced analytics, AI assistance, or commercial support.
@@ -148,5 +148,5 @@ a week can get full value from CE.
 | Jira link parsing (CE) | Planned |
 | CODEOWNERS support (CE) | Planned |
 | Helm chart | Planned |
-| Premium features | Not started — not yet designed |
-| Payment / subscriptions | Not implemented — not in scope yet |
+| Premium features | Not started: not yet designed |
+| Payment / subscriptions | Not implemented: not in scope yet |

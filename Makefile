@@ -1,6 +1,7 @@
 .PHONY: help up down logs build test test-api dev api-dev migrate revision package docker-up docker-down
 
-COMPOSE   = docker compose -f deploy/docker-compose/docker-compose.yml
+# Compose only looks next to the compose file, so point it at the root .env.
+COMPOSE   = docker compose $(if $(wildcard .env),--env-file .env) -f deploy/docker-compose/docker-compose.yml
 API_DIR   = apps/api
 PYTHON    = $(API_DIR)/.venv/bin/python
 ALEMBIC   = $(API_DIR)/.venv/bin/alembic

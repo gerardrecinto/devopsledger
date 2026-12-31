@@ -111,31 +111,44 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 ul.why{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
 .badge{font:700 11px ui-monospace,monospace;padding:2px 8px;border-radius:6px}
 .badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.bad{background:var(--err-bg);color:var(--err)}
-</style>
-<style id="polish">/* polish:start */
-.pl-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.pl-bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;will-change:transform}
-.pl-bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#10b981;animation:pl-a 26s ease-in-out infinite alternate}
-.pl-bg i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:8vmax;background:#06b6d4;animation:pl-b 32s ease-in-out infinite alternate}
-.pl-bg i:nth-child(3){width:36vmax;height:36vmax;left:22vw;bottom:-18vmax;background:#8b5cf6;animation:pl-c 38s ease-in-out infinite alternate}
-.pl-bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(127,127,127,.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(127,127,127,.08) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);mask-image:linear-gradient(180deg,#000,transparent 80%)}
-@keyframes pl-a{to{transform:translate(9vmax,7vmax) scale(1.15)}}
-@keyframes pl-b{to{transform:translate(-8vmax,10vmax) scale(.9)}}
-@keyframes pl-c{to{transform:translate(-10vmax,-6vmax) scale(1.1)}}
-.pl-bar{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#10b981,#06b6d4,#8b5cf6);z-index:99;pointer-events:none}
-html.pl .pl-hide{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
-html.pl .pl-hide.pl-in{opacity:1;transform:none}
-html.pl h1{background:linear-gradient(100deg,#10b981,#06b6d4 45%,#8b5cf6);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:pl-sheen 9s ease-in-out infinite alternate}
-@keyframes pl-sheen{to{background-position:100% 0}}
-html.pl .pl-lift{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
-html.pl .pl-lift:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(6,182,212,.18);border-color:#06b6d4}
-html.pl pre{position:relative}
-.pl-copy{position:absolute;top:8px;right:8px;font:12px system-ui,sans-serif;padding:3px 9px;border-radius:6px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.15);color:inherit;cursor:pointer;opacity:0;transition:opacity .2s}
-pre:hover .pl-copy,.pl-copy:focus{opacity:1}
-@media (hover:none){.pl-copy{opacity:1}}
-html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-@media (prefers-reduced-motion:reduce){.pl-bg i,html.pl h1{animation:none}html.pl .pl-hide{opacity:1;transform:none;transition:none}.pl-bar{display:none}}
-/* polish:end */
+
+body{background-image:radial-gradient(color-mix(in srgb,var(--mute) 18%,transparent) 1px,transparent 1px);background-size:24px 24px}
+section h2,.hero h1{text-wrap:balance}
+.card,.step,.tw,.limits{background:var(--panel)}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),color-mix(in srgb,var(--brand) 16%,transparent),transparent 70%)}
+.rail{list-style:none;margin:40px auto 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);max-width:820px;font-size:12px;color:var(--mute)}
+.rail li{position:relative;padding-top:24px}
+.rail li::before{content:"";position:absolute;top:4px;left:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--brand);z-index:1}
+.rail li:not(:last-child)::after{content:"";position:absolute;top:9px;left:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--brand),transparent) no-repeat var(--line);background-size:45% 100%;background-position:-90% 0}
+.step,.card{position:relative;transition:border-color .2s,transform .2s}
+.step::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--brand) 18%,transparent),transparent 70%)}
+.step:hover{border-color:var(--brand);transform:translateY(-3px)}
+.step:hover::after{opacity:1}
+.meter i{transform-origin:0 50%}
+#rec{view-transition-name:rec}
+.skel{padding:16px;display:grid;gap:12px}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(100deg,var(--panel2) 30%,var(--line) 50%,var(--panel2) 70%);background-size:300% 100%}
+.skel i:nth-child(2){width:70%}.skel i:nth-child(3){height:64px}.skel i:nth-child(4){width:85%}.skel i:nth-child(5){width:55%}
+pre{position:relative}
+.copy{position:absolute;top:8px;right:8px;font:600 12px system-ui,sans-serif;padding:4px 10px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .hero .wrap>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+  .hero .wrap>:nth-child(2){animation-delay:.07s}.hero .wrap>:nth-child(3){animation-delay:.14s}.hero .wrap>:nth-child(4){animation-delay:.21s}.hero .wrap>:nth-child(5){animation-delay:.28s}
+  .rail li:not(:last-child)::after{animation:beam 3.5s linear infinite;animation-delay:calc(var(--i)*.45s)}
+  .skel i{animation:shimmer 1.4s linear infinite}
+  .rec-in>*{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+  .rec-in>:nth-child(3){animation-delay:.06s}.rec-in>:nth-child(4){animation-delay:.12s}.rec-in>:nth-child(5){animation-delay:.18s}.rec-in>:nth-child(6){animation-delay:.24s}
+  .rec-in .meter i{animation:fill .9s cubic-bezier(.2,.7,.2,1) both}
+  @supports (animation-timeline:view()){
+    section h2,.step,.tw{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  }
+}
+@media (max-width:600px){.rail{grid-template-columns:repeat(4,1fr);row-gap:16px}.rail li::after{display:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes beam{to{background-position:190% 0}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes fill{from{transform:scaleX(0)}}
 </style>
 </head>
 <body>
@@ -149,12 +162,13 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
   <p class="lede">Operational memory for GitOps teams. Every change becomes a decision record: intent, diff, risk, approval, rollback readiness, deployment and what the team learned. Self-hosted, no telemetry.</p>
   <div class="cta"><a class="btn primary" href="#try">Score a change</a><a class="btn" href="#install">Self-host it</a></div>
   <div class="stats"><div><b>4</b>integrations in the free edition</div><div><b>0</b>telemetry by default</div><div><b>0</b>uploads from this page</div></div>
+  <ol class="rail" aria-label="What one decision record holds"><li style="--i:0">Intent</li><li style="--i:1">Diff</li><li style="--i:2">Risk</li><li style="--i:3">Approval</li><li style="--i:4">Rollback</li><li style="--i:5">Deploy</li><li style="--i:6">Learning</li></ol>
 </div></header>
 
 
 <section id="try"><div class="wrap">
   <h2>Turn one change into a decision record</h2>
-  <p class="sub">Fill in a pull request and a Terraform plan. The real parsers and scorers build the record: what changed, how risky it is, whether rollback is documented, and whether a code owner approved. Everything runs in your browser, and the plan below is a made-up sample.</p>
+  <p class="sub">Fill in a pull request and a Terraform plan. The real parsers and scorers build the record: what changed, how risky it is, whether rollback is documented, and whether a code owner approved. Everything runs in your browser. The plan below is a made-up sample.</p>
   <div class="lab">
     <div class="card form">
       <h3><span>The change</span><span class="tools"><button class="chip" id="s-risky" aria-pressed="true">Risky sample</button><button class="chip" id="s-safe" aria-pressed="false">Safer sample</button></span></h3>
@@ -173,7 +187,8 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
     </div>
     <div class="card" id="rec" aria-live="polite">
       <h3><span>Decision record</span></h3>
-      <div class="status" id="boot">Loading the scorers (about 10 MB the first time, cached after)...</div>
+      <div class="status" id="boot" role="status">Loading the scorers (about 10 MB the first time, cached after)...</div>
+      <div class="skel" id="skel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
   <p class="note">Scores come from the default rule weights, which a YAML file can override in the real service. They rank changes for attention. They are not a safety guarantee.</p>
@@ -197,7 +212,7 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
     <tr><td>Risk and rollback scoring, CODEOWNERS checks, incident correlation</td><td>SSO, SCIM, RBAC, SOC 2 exports</td></tr>
     <tr><td>Docker Compose and Helm chart, dashboard and timeline</td><td>AI-written narratives, enterprise support</td></tr>
   </tbody></table></div>
-  <p class="note">The README says payments and subscriptions are not implemented. The right column is a roadmap, not a feature list.</p>
+  <p class="note">The right column is a roadmap. Payments and subscriptions are not built.</p>
 </div></section>
 
 <section id="security"><div class="wrap">
@@ -207,7 +222,7 @@ html.pl header,html.pl nav{backdrop-filter:blur(12px);-webkit-backdrop-filter:bl
 
 <section id="install" class="install"><div class="wrap">
   <h2>Run it yourself</h2>
-  <p class="sub">The repo is an MVP in progress. Docker and Postgres required.</p>
+  <p class="sub">An MVP in progress. You need Git, Make and Docker with Compose. Postgres comes with it.</p>
   <div class="cols2">
     <div>
 <pre>git clone https://github.com/gerardrecinto/devopsledger.git
@@ -218,21 +233,15 @@ make up
 # Web  http://localhost:3000</pre>
     </div>
     <div>
-<pre>make test-api   # API tests
+<pre>python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r apps/api/requirements.txt
+make test-api   # API tests
 make dev        # API with hot reload</pre>
       <p class="note">Release images are published to <code>ghcr.io/gerardrecinto/devopsledger</code>. See <code>docs/on-prem.md</code> for air-gapped installs.</p>
     </div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="limits">
-    <strong>About this demo</strong>
-    <ul>
-      <li>This page runs the scoring and parsing only. The database, API and web portal are in the self-hosted package.</li>
-    </ul>
-  </div>
-</div></section>
 
 
 <footer><div class="wrap">
@@ -280,15 +289,23 @@ def run(title, env, desc, plan, co, reviewers, files):
 `;
 
   function show(r) {
-    if (r.error) { $("rec").innerHTML = '<h3><span>Decision record</span></h3><div class="status" style="color:var(--err)">' + esc(r.error) + "</div>"; return; }
+    if (r.error) { $("rec").classList.remove("rec-in"); $("rec").innerHTML = '<h3><span>Decision record</span></h3><div class="status" style="color:var(--err)">' + esc(r.error) + "</div>"; return; }
     const col = { low: "#10b981", medium: "#f59e0b", high: "#f97316", critical: "#ef4444" }[r.risk.severity];
     const res = r.res.length ? r.res.map((x) => `<div class="res">${x.actions.map((a) => `<span class="act ${a}">${esc(a)}</span>`).join("")}<code>${esc(x.address)}</code> <span style="color:var(--mute)">${esc(x.resource_type)}</span></div>`).join("") : '<div class="note">No changed resources in this plan.</div>';
     $("rec").innerHTML = `<h3><span>Decision record</span><span class="sev ${r.risk.severity}">${r.risk.severity}</span></h3>
-      <div class="sec"><h4>Risk ${r.risk.score}/100</h4><div class="meter"><i style="width:${r.risk.score}%;background:${col}"></i></div><ul class="why">${r.risk.reasons.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>no risk factors matched</li>"}</ul></div>
+      <div class="sec"><h4>Risk <span id="score">${r.risk.score}</span>/100</h4><div class="meter"><i style="width:${r.risk.score}%;background:${col}"></i></div><ul class="why">${r.risk.reasons.map((x) => `<li>${esc(x)}</li>`).join("") || "<li>no risk factors matched</li>"}</ul></div>
       <div class="sec"><h4>Changed resources</h4>${res}</div>
       <div class="sec"><h4>Rollback readiness ${r.rb.score}/100</h4>${r.rb.score === 100 ? "A way back is documented in the description." : esc(r.rb.recommendations[0])}</div>
       <div class="sec"><h4>CODEOWNERS approval</h4>${r.co.required ? `<span class="badge ${r.co.approved ? "ok" : "bad"}">${r.co.approved ? "APPROVED" : "NOT APPROVED"}</span> ${esc(r.co.reason)}${r.co.owner ? `, owner ${esc(r.co.owner)}` : ""}` : '<span class="badge ok">NOT REQUIRED</span> no owner matches the changed files'}</div>
       <div class="sec"><h4>Linked tickets</h4>${r.jira.length ? r.jira.map((j) => `<code>${esc(j)}</code>`).join(" ") : "none found in the description"}</div>`;
+  }
+  // Entrance plays when a sample loads, not on every keystroke.
+  function animate() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !$("score")) return;
+    const rec = $("rec"), el = $("score"), end = Number(el.textContent), t0 = performance.now();
+    rec.classList.remove("rec-in"); void rec.offsetWidth; rec.classList.add("rec-in");
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
   function lint() {
     if (!py) return;
@@ -304,7 +321,7 @@ def run(title, env, desc, plan, co, reviewers, files):
     const s = SAMPLES[k];
     $("title").value = s.title; $("env").value = s.env; $("desc").value = s.desc; $("plan").value = s.plan; $("co").value = s.co; $("rv").value = s.rv; $("files").value = s.files;
     $("s-risky").setAttribute("aria-pressed", k === "risky"); $("s-safe").setAttribute("aria-pressed", k === "safe");
-    lint(); track("dl_sample_" + k);
+    lint(); animate(); track("dl_sample_" + k);
   }
   $("s-risky").addEventListener("click", () => setSample("risky"));
   $("s-safe").addEventListener("click", () => setSample("safe"));
@@ -320,25 +337,24 @@ def run(title, env, desc, plan, co, reviewers, files):
       py.runPython("import sys; sys.path.insert(0, '/lib')");
       py.runPython(PY);
       window.__DL_READY__ = true; setSample("risky");
-    } catch (e) { $("boot").textContent = "The in-browser scorer did not load (" + String(e.message || e).split("\n").pop() + "). The self-hosted package runs the same code."; }
+    } catch (e) { $("skel") && $("skel").remove(); $("boot").textContent = "The in-browser scorer did not load (" + String(e.message || e).split("\n").pop() + "). The self-hosted package runs the same code."; }
   })();
 })();
 
 </script>
-<script id="polish">/* polish:start */
-(function(){try{
-var d=document,h=d.documentElement;h.classList.add("pl");
-var bg=d.createElement("div");bg.className="pl-bg";bg.setAttribute("aria-hidden","true");bg.innerHTML="<i></i><i></i><i></i>";d.body.insertBefore(bg,d.body.firstChild);
-var bar=d.createElement("div");bar.className="pl-bar";bar.setAttribute("aria-hidden","true");d.body.appendChild(bar);
-var tick=false;function sp(){var m=h.scrollHeight-innerHeight;bar.style.transform="scaleX("+(m>0?Math.min(1,scrollY/m):0)+")";tick=false}
-addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(sp)}},{passive:true});sp();
-var sel="main h2,main h3,main p,main ul,main ol,main table,main pre,main details,section h2,section h3,section p,section ul,section pre,section table,.card,.step,.panel,.box,article,.tw,.stats>div";
-var els=[].slice.call(d.querySelectorAll(sel)).filter(function(e,i,a){return a.indexOf(e)===i&&!e.closest(".rv,.reveal,.pl-hide")&&!e.closest("nav,header,footer")});
-var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("pl-in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:.06}):null;
-els.forEach(function(e,i){e.classList.add("pl-hide");e.style.setProperty("--d",(i%4)*.06+"s");if(/card|step|panel|box/.test(e.className))e.classList.add("pl-lift");io?io.observe(e):e.classList.add("pl-in")});
-d.querySelectorAll("pre").forEach(function(p){if(p.querySelector(".pl-copy"))return;var b=d.createElement("button");b.type="button";b.className="pl-copy";b.textContent="Copy";b.addEventListener("click",function(){var t=p.innerText.replace(/Copy$/,"").trim();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied"},function(){b.textContent="Press Ctrl+C"});setTimeout(function(){b.textContent="Copy"},1600)});p.appendChild(b)});
-}catch(e){}})();
-/* polish:end */
+<script>
+(() => {
+  if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches)
+    document.querySelectorAll(".hero,.step").forEach((el) => el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px");
+    }));
+  document.querySelectorAll("pre").forEach((pre) => {
+    const text = pre.textContent.trim(), b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "Copy";
+    b.addEventListener("click", () => navigator.clipboard.writeText(text).then(() => "Copied", () => "Select and copy").then((m) => { b.textContent = m; setTimeout(() => (b.textContent = "Copy"), 1600); }));
+    pre.appendChild(b);
+  });
+})();
 </script>
 </body>
 </html>

@@ -127,11 +127,11 @@ Each release includes a self-hosted demo package for the API, web portal, worker
 Docker Compose, Helm chart, docs, and demo GIF.
 
 ```bash
-make package VERSION=v1.2.0
-tar -xzf dist/devopsledger-v1.2.0-demo-package.tar.gz
-cd devopsledger-v1.2.0-demo-package
+make package VERSION=v1.3.2
+tar -xzf dist/devopsledger-v1.3.2-demo-package.tar.gz
+cd devopsledger-v1.3.2-demo-package
 cp env.example .env
-DEVOPSLEDGER_VERSION=1.2.0 docker compose -f deploy/docker-compose/docker-compose.release.yml up -d
+DEVOPSLEDGER_VERSION=1.3.2 docker compose -f deploy/docker-compose/docker-compose.release.yml up -d
 ```
 
 - API: `http://localhost:8000/health`
