@@ -10,7 +10,7 @@
 
 ## Secrets Management
 
-| Secret | Where Configured | Default (dev only — change in prod) |
+| Secret | Where Configured | Default (dev only: change in prod) |
 |---|---|---|
 | `POSTGRES_PASSWORD` | `.env` / secret mount | `devopsledger` |
 | Integration tokens | `.env` / secret mount | unset (integration disabled) |
@@ -21,10 +21,10 @@ Never commit `.env`. The `.env.example` file contains only safe placeholder valu
 
 - API and Web are the only services exposed externally.
 - The release Compose file (`docker-compose.release.yml`) does not publish PostgreSQL or Redis
-  ports to the host at all — they're reachable only on the internal Docker network.
+  ports to the host at all: they're reachable only on the internal Docker network.
 - The local dev Compose file (`docker-compose.yml`) binds PostgreSQL and Redis to
   `127.0.0.1` for local debugging, not `0.0.0.0`.
-- TLS termination at the reverse proxy (nginx / Caddy / Traefik) — not in the application.
+- TLS termination at the reverse proxy (nginx / Caddy / Traefik): not in the application.
 - No ports bound to `0.0.0.0` in production without a firewall or ingress rule.
 
 ## Authentication
