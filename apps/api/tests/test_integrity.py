@@ -1,7 +1,9 @@
 """Redelivered, retried and oversized input, and GitHub's CODEOWNERS rules."""
 import pytest
 
+from app.db import get_db
 from app.integrations.github.parser import check_codeowners_approval
+from app.main import app
 
 PLAN = {"resource_changes": [{"address": "aws_db_instance.a", "type": "aws_db_instance",
                               "change": {"actions": ["delete"]}}]}
@@ -218,3 +220,26 @@ def test_codeowners_reads_file_objects_and_directory_globs():
     assert approved(owners, [{"filename": "infra/main.tf"}], ("sec", "APPROVED"))
     assert not approved(owners, ["a", 3], ("dev", "APPROVED"))
     assert not approved("* @dev\n/infra-* @sec\n", ["infra-prod/main.tf"], ("dev", "APPROVED"))
+
+
+def test_list_pages_without_repeats(client):
+    ids = {create(client) for _ in range(5)}
+    url = "/api/v1/decision-records"
+    pages = [client.get(url, params={"limit": 2, "offset": n}).json() for n in (0, 2, 4)]
+    assert [len(p) for p in pages] == [2, 2, 1]
+    assert {r["id"] for p in pages for r in p} == ids
+    assert client.get(url, params={"limit": 1001}).status_code == 422
+
+
+def test_ready_reports_the_database(client):
+    assert client.get("/ready").status_code == 200
+
+    async def broken():
+        class Down:
+            async def execute(self, *_):
+                raise OSError("connection refused")
+        yield Down()
+
+    app.dependency_overrides[get_db] = broken
+    assert client.get("/ready").status_code == 503
+    assert client.get("/health").status_code == 200

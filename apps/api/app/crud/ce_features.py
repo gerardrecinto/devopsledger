@@ -370,11 +370,15 @@ async def dashboard_summary(db: AsyncSession) -> dict[str, int]:
     }
 
 
-async def changed_resource_timeline(db: AsyncSession) -> list[dict[str, Any]]:
+async def changed_resource_timeline(
+    db: AsyncSession, limit: int, offset: int
+) -> list[dict[str, Any]]:
     result = await db.execute(
         select(ChangedResource, DecisionRecord)
         .join(DecisionRecord, ChangedResource.decision_record_id == DecisionRecord.id)
-        .order_by(ChangedResource.created_at.desc())
+        .order_by(ChangedResource.created_at.desc(), ChangedResource.id)
+        .limit(limit)
+        .offset(offset)
     )
     return [
         {
