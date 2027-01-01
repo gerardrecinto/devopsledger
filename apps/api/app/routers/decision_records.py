@@ -1,10 +1,13 @@
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud import decision_record as crud
 from app.crud.approvals import supersede_approvals
+from app.crud.ce_features import get_record_detail, serialize_record
+from app.crud.locks import lock_record
 from app.db import get_db
 from app.schemas.decision_record import (
     DecisionRecordCreate,
@@ -32,15 +35,13 @@ async def create_record(
     return await crud.create_decision_record(db, data)
 
 
-@router.get(
-    "/{record_id}", response_model=DecisionRecordDetail,
-    dependencies=[Depends(require(*READ))],
-)
-async def get_record(record_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> object:
-    record = await crud.get_decision_record(db, record_id)
+@router.get("/{record_id}", dependencies=[Depends(require(*READ))])
+async def get_record(record_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    """The whole record: resources, risk, approvals, deployments, incidents and notes."""
+    record = await get_record_detail(db, record_id)
     if not record:
         raise HTTPException(status_code=404, detail="Decision record not found")
-    return record
+    return serialize_record(record)
 
 
 @router.patch(
@@ -52,6 +53,7 @@ async def update_record(
     data: DecisionRecordUpdate,
     db: AsyncSession = Depends(get_db),
 ) -> object:
+    await lock_record(db, record_id)
     record = await crud.get_decision_record(db, record_id)
     if not record:
         raise HTTPException(status_code=404, detail="Decision record not found")
@@ -66,6 +68,7 @@ async def update_record(
 async def delete_record(
     record_id: uuid.UUID, db: AsyncSession = Depends(get_db)
 ) -> None:
+    await lock_record(db, record_id)
     record = await crud.get_decision_record(db, record_id)
     if not record:
         raise HTTPException(status_code=404, detail="Decision record not found")

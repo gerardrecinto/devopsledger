@@ -6,12 +6,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.approval_evidence import ApprovalEvidence
 
 
-async def supersede_approvals(db: AsyncSession, record_id: uuid.UUID) -> None:
+async def supersede_approvals(
+    db: AsyncSession, record_id: uuid.UUID, sources: tuple[str, ...] = ("devopsledger",)
+) -> None:
     """An approval covers what the approver saw. A later change voids it."""
     approvals = await db.scalars(
         select(ApprovalEvidence).where(
             ApprovalEvidence.decision_record_id == record_id,
-            ApprovalEvidence.source == "devopsledger",
+            ApprovalEvidence.source.in_(sources),
             ApprovalEvidence.approved.is_(True),
         )
     )

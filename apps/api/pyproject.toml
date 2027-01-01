@@ -10,3 +10,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+[tool.coverage.run]
+# SQLAlchemy runs async database calls in greenlets. Without this, coverage misses those lines.
+concurrency = ["greenlet", "thread"]

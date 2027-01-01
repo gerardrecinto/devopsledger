@@ -10,7 +10,7 @@ from typing import Any
 
 _SKIP_ACTIONS = frozenset({"no-op", "read"})
 _STRIP_KEYS = frozenset({"tags_all", "timeouts"})
-_HIDDEN = "(sensitive)"
+HIDDEN = "(sensitive)"
 # Catches secrets a provider forgot to mark sensitive.
 _SECRET_NAMES = ("password", "secret", "token", "private_key", "access_key", "connection_string")
 
@@ -18,11 +18,11 @@ _SECRET_NAMES = ("password", "secret", "token", "private_key", "access_key", "co
 def redact(value: Any, marker: Any = None) -> Any:
     """Hide what Terraform marks sensitive, plus likely secrets."""
     if marker is True:
-        return _HIDDEN
+        return HIDDEN
     if isinstance(value, dict):
         marks = marker if isinstance(marker, dict) else {}
         return {
-            k: _HIDDEN
+            k: HIDDEN
             if v not in (None, "") and not isinstance(v, bool)
             and any(n in k.lower() for n in _SECRET_NAMES)
             else redact(v, marks.get(k))
