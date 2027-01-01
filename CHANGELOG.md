@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A redelivered or updated pull request webhook now updates its record instead of adding another one. `ping` and other events create nothing
+- A new Terraform plan replaces the record's resources, and sending the same plan twice adds nothing. Plans with sensitive values always count as new
+- PagerDuty v3 webhooks now link incidents. One incident links to a record once
+- CODEOWNERS follows GitHub's rules: last match wins, every owned file needs an owner's approval, and a later "changes requested" withdraws it. A new commit voids it
+- `GET /api/v1/decision-records/{id}` returns the whole record, not just the summary fields
+- Editing a record's environment or description rescores it
+- Fixed 500s on long values, duplicate commit SHAs, bad IDs and writes racing a delete. Oversized values sent to the API are rejected with 422
 - `make up` now reads the root `.env`. Before this it was ignored. If your Postgres volume was created with the default password, set `POSTGRES_PASSWORD=devopsledger` or change it in the database first.
 - New site and dashboard styling. The dashboard says so when the API is down instead of showing zeros.
 

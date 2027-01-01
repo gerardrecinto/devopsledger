@@ -6,7 +6,6 @@ Extracts PR metadata for DecisionRecord ingestion and CODEOWNERS approval eviden
 """
 from __future__ import annotations
 
-import fnmatch
 import re
 from typing import Any
 
@@ -22,7 +21,7 @@ def parse_pr_event(payload: dict[str, Any]) -> dict[str, Any]:
     repo = payload.get("repository") or {}
     head = pr.get("head") or {}
     return {
-        "title": pr.get("title", ""),
+        "title": pr.get("title") or "",
         "description": pr.get("body"),
         "repository": repo.get("full_name"),
         "pr_number": pr.get("number"),
@@ -59,47 +58,65 @@ def check_codeowners_approval(
     codeowners_text: str | None,
     reviews: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    owners = _matching_owners(changed_files, codeowners_text or "")
-    approved_users = {
-        ((review.get("user") or {}).get("login") or "").lstrip("@")
-        for review in reviews
-        if (review.get("state") or "").upper() == "APPROVED"
-    }
-    approved_owner = next(
-        (owner for owner in owners if owner.lstrip("@") in approved_users),
-        None,
-    )
-
-    owner = approved_owner.lstrip("@") if approved_owner else None
-    first_required_owner = owners[0].lstrip("@") if owners else None
+    """Approved only when every owned file has an approval from one of its owners."""
+    rules = _rules(codeowners_text or "")
+    # GitHub's file list API returns objects. One unreadable entry means we cannot say who owns it.
+    changed_files = [f.get("filename") if isinstance(f, dict) else f for f in changed_files]
+    if not all(isinstance(f, str) for f in changed_files):
+        changed_files = []
+    owned = [owners for f in changed_files if (owners := _owners_of(f, rules))]
+    # A reviewer's latest verdict counts. A later comment does not withdraw it.
+    verdicts: dict[str, str] = {}
+    for review in reviews:
+        login = ((review.get("user") or {}).get("login") or "").lower()
+        state = (review.get("state") or "").upper()
+        if login and state != "COMMENTED":
+            verdicts[login] = state
+    approvers = [
+        next((o for o in owners if verdicts.get(o.lstrip("@").lower()) == "APPROVED"), None)
+        for owners in owned
+    ]
+    approved = bool(owned) and all(approvers)
+    approver = approvers[0].lstrip("@") if approved else None
+    missing = next((o for o, a in zip(owned, approvers) if a is None), None)
 
     return {
         "source": "github_codeowners",
-        "owner": owner or first_required_owner,
-        "approver": owner,
-        "required": bool(owners),
-        "approved": approved_owner is not None,
-        "reason": (
-            "Matched CODEOWNERS approval"
-            if approved_owner
-            else "No matching CODEOWNERS approval"
-        ),
+        "owner": approver or (missing[0].lstrip("@") if missing else None),
+        "approver": approver,
+        "required": bool(owned),
+        "approved": approved,
+        "reason": "Matched CODEOWNERS approval" if approved else "No matching CODEOWNERS approval",
     }
 
 
-def _matching_owners(changed_files: list[str], codeowners_text: str) -> list[str]:
-    matched: list[str] = []
+def _rules(codeowners_text: str) -> list[tuple[re.Pattern[str], list[str]]]:
+    rules = []
     for raw_line in codeowners_text.splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = line.split()
-        if len(parts) < 2:
-            continue
-        pattern, owners = parts[0], parts[1:]
-        normalized_pattern = pattern.lstrip("/")
-        for changed_file in changed_files:
-            if fnmatch.fnmatch(changed_file, normalized_pattern):
-                matched.extend(owners)
-                break
-    return list(dict.fromkeys(matched))
+        parts = raw_line.split("#", 1)[0].split()
+        if parts:
+            rules.append((_compile(parts[0]), parts[1:]))
+    return rules
+
+
+def _compile(pattern: str) -> re.Pattern[str]:
+    """CODEOWNERS globs: * stays in one directory, ** crosses them, a trailing / is a folder."""
+    folder = pattern.endswith("/")
+    body = pattern.strip("/")
+    anchored = pattern.startswith("/") or "/" in body
+    tokens = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]"}
+    regex = "".join(
+        tokens.get(part, re.escape(part)) for part in re.split(r"(\*\*/|\*\*|\*|\?)", body)
+    )
+    if folder:
+        tail = "/.*"
+    elif anchored and body.rsplit("/", 1)[-1] == "*":
+        tail = ""  # docs/* covers direct children only
+    else:
+        tail = "(?:/.*)?"
+    return re.compile(("" if anchored else "(?:.*/)?") + regex + tail)
+
+
+def _owners_of(path: str, rules: list[tuple[re.Pattern[str], list[str]]]) -> list[str]:
+    """The last matching line wins, and a line with no owners removes ownership."""
+    return next((owners for regex, owners in reversed(rules) if regex.fullmatch(path)), [])

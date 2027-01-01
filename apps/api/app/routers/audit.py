@@ -8,6 +8,7 @@ from sqlalchemy import inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.crud.locks import lock_record
 from app.db import get_db
 from app.models.approval_evidence import ApprovalEvidence
 from app.models.audit_event import AuditEvent
@@ -33,6 +34,7 @@ async def approve_change(
     """Separation of duties: whoever wrote or changed a record cannot approve it."""
     if settings.auth_mode == "disabled":
         raise HTTPException(409, "Approvals need AUTH_MODE=oidc, so the approver is known")
+    await lock_record(db, record_id)
     record = await db.get(DecisionRecord, record_id)
     if record is None:
         raise HTTPException(404, "Decision record not found")

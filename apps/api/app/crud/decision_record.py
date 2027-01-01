@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.crud.ce_features import reassess
 from app.models.decision_record import DecisionRecord
 from app.schemas.decision_record import DecisionRecordCreate, DecisionRecordUpdate
 
@@ -40,6 +41,7 @@ async def update_decision_record(
 ) -> DecisionRecord:
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(record, field, value)
+    await reassess(db, record)
     await db.commit()
     await db.refresh(record)
     return record
