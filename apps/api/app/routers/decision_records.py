@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.crud import decision_record as crud
@@ -21,8 +21,13 @@ router = APIRouter(prefix="/api/v1/decision-records")
 
 
 @router.get("", response_model=list[DecisionRecordSummary], dependencies=[Depends(require(*READ))])
-async def list_records(db: AsyncSession = Depends(get_db)) -> list:
-    return await crud.list_decision_records(db)
+async def list_records(
+    limit: int = Query(500, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+) -> list:
+    """Newest first. Page with limit and offset."""
+    return await crud.list_decision_records(db, limit, offset)
 
 
 @router.post(

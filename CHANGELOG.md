@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `GET /ready` returns 503 when the database is unreachable
+- The record list and resource timeline return 500 rows by default (`limit` up to 1000, `offset`)
 - A redelivered or updated pull request webhook now updates its record instead of adding another one. `ping` and other events create nothing
 - A new Terraform plan replaces the record's resources, and sending the same plan twice adds nothing. Plans with sensitive values always count as new
 - PagerDuty v3 webhooks now link incidents. One incident links to a record once

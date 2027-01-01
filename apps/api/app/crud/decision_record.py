@@ -8,9 +8,13 @@ from app.models.decision_record import DecisionRecord
 from app.schemas.decision_record import DecisionRecordCreate, DecisionRecordUpdate
 
 
-async def list_decision_records(db: AsyncSession) -> list[DecisionRecord]:
+async def list_decision_records(db: AsyncSession, limit: int, offset: int) -> list[DecisionRecord]:
     result = await db.execute(
-        select(DecisionRecord).order_by(DecisionRecord.created_at.desc())
+        select(DecisionRecord)
+        # id breaks ties, so a page boundary never repeats or skips a record.
+        .order_by(DecisionRecord.created_at.desc(), DecisionRecord.id)
+        .limit(limit)
+        .offset(offset)
     )
     return list(result.scalars().all())
 

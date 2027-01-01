@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -148,8 +148,12 @@ async def dashboard(db: AsyncSession = Depends(get_db)) -> dict[str, int]:
 
 
 @router.get("/resources/timeline", dependencies=[Depends(require(*READ))])
-async def resource_timeline(db: AsyncSession = Depends(get_db)) -> list[dict[str, Any]]:
-    return await crud.changed_resource_timeline(db)
+async def resource_timeline(
+    limit: int = Query(500, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+) -> list[dict[str, Any]]:
+    return await crud.changed_resource_timeline(db, limit, offset)
 
 
 async def _record_for_event(

@@ -62,9 +62,9 @@ def sql(statement, *args):
 
 # --- authentication ---------------------------------------------------------
 
-def test_every_route_except_health_rejects_anonymous(oidc):
+def test_every_route_except_probes_rejects_anonymous(oidc):
     routes = [(m.upper(), path) for path, ops in app.openapi()["paths"].items()
-              for m in ops if path != "/health"]
+              for m in ops if path not in ("/health", "/ready")]
     assert len(routes) >= 16
     for method, path in routes:
         url = path.replace("{record_id}", str(uuid.uuid4()))
